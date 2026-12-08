@@ -66,8 +66,8 @@ function sbc_defaults() {
 		'sale_ends'        => '2026-12-31',
 		// Offers shown below the packages. One per line: Title | Details. {holiday_year} becomes the
 		// upcoming holiday season's year (this year until October 1, then next year).
-		'offers'           => "Weekday & Sunday events | 10% off for events Monday–Thursday or Sunday. Doesn’t apply to The Weekday Booth.\nHoliday party early bird | Book your {holiday_year} holiday party by October 1 and save 10%.",
-		'upgrades'         => "Instant prints | $150 | Unlimited instant prints for The Social Booth.\nPremium backdrop | From $95 | Sequin walls, arches and luxury textures.\nExtra booth time | $120/hr | Keep the booth running so guests can capture even more.\nGuest book experience | $125 | Guests add prints and messages to a keepsake book you take home. Included with Premier Experience.\nCustom event branding | Ask us | Fully customized overlays, templates and screen experiences.\nGuest survey insights | Ask us | Collect guest feedback and engagement data at corporate activations.",
+		'offers'           => "Holiday party early bird | Book your {holiday_year} holiday party by October 1 and save 10%.",
+		'upgrades'         => "Instant prints | $150 | Unlimited instant prints for The Social Booth.\nPremium backdrop | From $95 | Sequin walls, arches and luxury textures.\nCustom backdrop | Ask us | A backdrop designed around your theme, colors or brand.\nSequin balls | Ask us | Sparkling sequin balls that dress up any backdrop.\nExtra booth time | $120/hr | Keep the booth running so guests can capture even more.\nGuest book experience | $125 | Guests add prints and messages to a keepsake book you take home. Included with Premier Experience.\nCustom event branding | Ask us | Fully customized overlays, templates and screen experiences.\nGuest survey insights | Ask us | Collect guest feedback and engagement data at corporate activations.",
 
 		// Home: events.
 		'events_title'     => 'Photo booths for weddings, corporate events and parties',
@@ -299,6 +299,49 @@ function sbc_migrate_weekday_2026() {
 		set_theme_mod( 'sbc_offers', str_replace( $old, '10% off for events Monday–Thursday or Sunday. Doesn’t apply to The Weekday Booth.', $offers ) );
 	}
 	update_option( 'sbc_weekday_2026_11', 1, false );
+}
+
+/**
+ * One-time update (December 2026): drops the weekday & Sunday 10% offer from saved Customizer
+ * offers, and adds Custom backdrop and Sequin balls after Premium backdrop in saved upgrades.
+ */
+add_action( 'after_setup_theme', 'sbc_migrate_offers_2026_12' );
+function sbc_migrate_offers_2026_12() {
+	if ( get_option( 'sbc_offers_2026_12' ) ) {
+		return;
+	}
+	$offers = get_theme_mod( 'sbc_offers' );
+	if ( is_string( $offers ) ) {
+		$lines = preg_split( '/\r\n|\r|\n/', $offers );
+		$kept  = array_filter( $lines, function ( $line ) {
+			return 0 !== stripos( trim( $line ), 'Weekday & Sunday events' );
+		} );
+		if ( count( $kept ) !== count( $lines ) ) {
+			set_theme_mod( 'sbc_offers', implode( "\n", $kept ) );
+		}
+	}
+	$upgrades = get_theme_mod( 'sbc_upgrades' );
+	if ( is_string( $upgrades ) && false === stripos( $upgrades, 'Sequin balls' ) ) {
+		$add   = array(
+			'Custom backdrop | Ask us | A backdrop designed around your theme, colors or brand.',
+			'Sequin balls | Ask us | Sparkling sequin balls that dress up any backdrop.',
+		);
+		$lines = preg_split( '/\r\n|\r|\n/', $upgrades );
+		$out   = array();
+		$done  = false;
+		foreach ( $lines as $line ) {
+			$out[] = $line;
+			if ( ! $done && 0 === stripos( trim( $line ), 'Premium backdrop' ) ) {
+				$out  = array_merge( $out, $add );
+				$done = true;
+			}
+		}
+		if ( ! $done ) {
+			$out = array_merge( $out, $add );
+		}
+		set_theme_mod( 'sbc_upgrades', implode( "\n", $out ) );
+	}
+	update_option( 'sbc_offers_2026_12', 1, false );
 }
 
 /**
