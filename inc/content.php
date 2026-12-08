@@ -67,7 +67,7 @@ function sbc_defaults() {
 		// Offers shown below the packages. One per line: Title | Details. {holiday_year} becomes the
 		// upcoming holiday season's year (this year until October 1, then next year).
 		'offers'           => "Holiday party early bird | Book your {holiday_year} holiday party by October 1 and save 10%.",
-		'upgrades'         => "Instant prints | $150 | Unlimited instant prints for The Social Booth.\nPremium backdrop | From $95 | Sequin walls, arches and luxury textures.\nCustom backdrop | Ask us | A backdrop designed around your theme, colors or brand.\nSequin balls | Ask us | Sparkling sequin balls that dress up any backdrop.\nExtra booth time | $120/hr | Keep the booth running so guests can capture even more.\nGuest book experience | $125 | Guests add prints and messages to a keepsake book you take home. Included with Premier Experience.\nCustom event branding | Ask us | Fully customized overlays, templates and screen experiences.\nGuest survey insights | Ask us | Collect guest feedback and engagement data at corporate activations.",
+		'upgrades'         => "Instant prints | $150 | Unlimited instant prints for The Social Booth.\nPremium backdrop | From $95 | Custom backdrop, sequin walls, arches and luxury textures.\nSequin balls | Ask us | Sparkling sequin balls that dress up any backdrop.\nExtra booth time | $120/hr | Keep the booth running so guests can capture even more.\nGuest book experience | $125 | Guests add prints and messages to a keepsake book you take home. Included with Premier Experience.\nCustom event branding | Ask us | Fully customized overlays, templates and screen experiences.\nGuest survey insights | Ask us | Collect guest feedback and engagement data at corporate activations.",
 
 		// Home: events.
 		'events_title'     => 'Photo booths for weddings, corporate events and parties',
@@ -303,7 +303,7 @@ function sbc_migrate_weekday_2026() {
 
 /**
  * One-time update (December 2026): drops the weekday & Sunday 10% offer from saved Customizer
- * offers, and adds Custom backdrop and Sequin balls after Premium backdrop in saved upgrades.
+ * offers, adds custom backdrops to Premium backdrop and adds Sequin balls after it in saved upgrades.
  */
 add_action( 'after_setup_theme', 'sbc_migrate_offers_2026_12' );
 function sbc_migrate_offers_2026_12() {
@@ -322,10 +322,8 @@ function sbc_migrate_offers_2026_12() {
 	}
 	$upgrades = get_theme_mod( 'sbc_upgrades' );
 	if ( is_string( $upgrades ) && false === stripos( $upgrades, 'Sequin balls' ) ) {
-		$add   = array(
-			'Custom backdrop | Ask us | A backdrop designed around your theme, colors or brand.',
-			'Sequin balls | Ask us | Sparkling sequin balls that dress up any backdrop.',
-		);
+		$upgrades = str_replace( 'Sequin walls, arches and luxury textures.', 'Custom backdrop, sequin walls, arches and luxury textures.', $upgrades );
+		$add      = array( 'Sequin balls | Ask us | Sparkling sequin balls that dress up any backdrop.' );
 		$lines = preg_split( '/\r\n|\r|\n/', $upgrades );
 		$out   = array();
 		$done  = false;
